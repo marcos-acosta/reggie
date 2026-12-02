@@ -7,7 +7,7 @@ from ui import Node, Picture, load_font
 
 SIZE = 64
 PRIME = (255, 0, 0)
-COMPOSITE = (70, 70, 70)
+COMPOSITE = (100, 100, 100)
 FONT = "tom-thumb"
 
 COUNTER.start()
