@@ -188,7 +188,7 @@ class World:
 
 
 STATE_PATH = Path(__file__).resolve().parent.parent / "data" / "ecosystem.pkl"
-TICKS_PER_SECOND = 4
+TICKS_PER_SECOND = 2
 SAVE_INTERVAL = 60
 
 
