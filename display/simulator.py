@@ -22,8 +22,8 @@ def led_mask(scale: int) -> Image.Image:
 
 
 class Simulator(Display):
-    def __init__(self, brightness: int, scale: int = 10):
-        super().__init__(brightness)
+    def __init__(self, brightness: int, max_fps: float | None = None, scale: int = 10):
+        super().__init__(brightness, max_fps)
         self.scale = scale
         self.mask = led_mask(scale)
         self.pixels = np.zeros(SHAPE, dtype=np.uint8)

@@ -18,12 +18,12 @@ def open_display(kind: str | None = None) -> Display:
     if kind not in DISPLAY_KINDS:
         raise ValueError(f"Unknown display {kind!r}; expected one of {DISPLAY_KINDS}")
 
-    brightness = display_config(kind).brightness
+    config = display_config(kind)
     if kind == "sim":
         from .simulator import Simulator
 
-        return Simulator(brightness)
+        return Simulator(config.brightness, config.max_fps)
 
     from .matrix import Matrix
 
-    return Matrix(os.environ.get("RGB64_HOST", "matrix.local"), brightness)
+    return Matrix(os.environ.get("RGB64_HOST", "matrix.local"), config.brightness, config.max_fps)

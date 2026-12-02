@@ -243,6 +243,8 @@ class Session:
         return entry.label if entry else self.screen
 
     def _schedule_build(self, delay: float | None) -> None:
+        if delay:
+            delay = max(delay, self.display.min_frame_interval)
         self.next_build_at = time.monotonic() + delay if delay else None
 
     def _watch_due(self) -> bool:

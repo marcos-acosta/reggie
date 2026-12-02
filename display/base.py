@@ -19,8 +19,9 @@ def fit(img: Image.Image) -> Image.Image:
 
 
 class Display(ABC):
-    def __init__(self, brightness: int):
+    def __init__(self, brightness: int, max_fps: float | None = None):
         self.level = brightness
+        self.min_frame_interval = 1 / max_fps if max_fps else 0.0
 
     def show(self, img: Image.Image) -> None:
         self.show_pixels(np.asarray(fit(img)))

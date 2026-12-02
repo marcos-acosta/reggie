@@ -9,6 +9,7 @@ CONFIG_PATH = Path(__file__).parent / "config.toml"
 @dataclass(frozen=True)
 class DisplayConfig:
     brightness: int
+    max_fps: float | None = None
 
 
 @dataclass(frozen=True)
