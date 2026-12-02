@@ -15,6 +15,8 @@ from .reloader import Watcher, fresh_import
 from .remote import RemoteListener
 
 POLL_INTERVAL = 0.1
+WATCH_INTERVAL = 0.5
+MIN_SLEEP = 0.005
 RETRY_INTERVAL = 30
 RECONNECT_INTERVAL = 5
 LABEL_SECONDS = 2.0
@@ -56,6 +58,7 @@ class Session:
         self.label_until: float | None = None
         self.next_build_at: float | None = None
         self.reconnect_at: float | None = None
+        self.next_watch_at = 0.0
         self.key_actions = {"w": self.toggle_watch, "s": self.pick}
         self.commands: dict[str, Callable[[], str]] = {
             "on": self.power_on,
@@ -80,7 +83,7 @@ class Session:
                     action()
                 self._handle_control()
                 self._handle_remote()
-                if self.watch and self.watcher.changed():
+                if self._watch_due() and self.watcher.changed():
                     self.reload()
                 elif self._due(self.reconnect_at):
                     self.reconnect()
@@ -89,7 +92,7 @@ class Session:
                 elif self._due(self.label_until):
                     self.label_until = None
                     self.draw()
-                self.display.sleep(POLL_INTERVAL)
+                self.display.sleep(self._sleep_time())
 
     def run_command(self, line: str) -> str:
         name, _, argument = line.strip().partition(" ")
@@ -241,6 +244,18 @@ class Session:
 
     def _schedule_build(self, delay: float | None) -> None:
         self.next_build_at = time.monotonic() + delay if delay else None
+
+    def _watch_due(self) -> bool:
+        if not self.watch or time.monotonic() < self.next_watch_at:
+            return False
+        self.next_watch_at = time.monotonic() + WATCH_INTERVAL
+        return True
+
+    def _sleep_time(self) -> float:
+        """Wakes for the next frame or deadline, but at least every POLL_INTERVAL for input."""
+        deadlines = [d for d in (self.next_build_at, self.label_until, self.reconnect_at) if d is not None]
+        until_next = min(deadlines, default=float("inf")) - time.monotonic()
+        return min(POLL_INTERVAL, max(MIN_SLEEP, until_next))
 
     @staticmethod
     def _due(deadline: float | None) -> bool:

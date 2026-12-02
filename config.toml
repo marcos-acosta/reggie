@@ -47,3 +47,11 @@ name = "demo"
 [[screens]]
 id = "subway"
 name = "subway"
+
+[[screens]]
+id = "landscape"
+name = "landscape"
+
+[[screens]]
+id = "ecosystem"
+name = "ecosystem"
