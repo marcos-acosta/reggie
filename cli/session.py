@@ -6,6 +6,7 @@ from rich.console import Console
 
 from config import remote_config
 from display import Display, DisplayUnreachable
+from services.power import AWAKE
 
 from .control import ControlServer
 from .keys import KeyReader
@@ -107,7 +108,7 @@ class Session:
 
     def show_screen(self, screen_id: str) -> str:
         self.screen = screen_id
-        self.powered = True
+        self._set_powered(True)
         self.label_until = time.monotonic() + LABEL_SECONDS
         return self.reload()
 
@@ -182,11 +183,18 @@ class Session:
             self.console.print("[green]Display reconnected[/]")
 
     def power_off(self) -> str:
-        self.powered = False
+        self._set_powered(False)
         self.next_build_at = self.label_until = None
         self.transmit(self.display.clear)
         self.console.print("[dim]○ off[/]")
         return "off"
+
+    def _set_powered(self, powered: bool) -> None:
+        self.powered = powered
+        if powered:
+            AWAKE.set()
+        else:
+            AWAKE.clear()
 
     def power_on(self) -> str:
         return self._label() if self.powered else self.show_screen(self.screen)

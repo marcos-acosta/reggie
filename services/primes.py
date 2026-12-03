@@ -7,6 +7,8 @@ from array import array
 from dataclasses import dataclass
 from pathlib import Path
 
+from .power import AWAKE
+
 DATA = Path(__file__).resolve().parent.parent / "data"
 PRIMES_PATH = DATA / "primes.bin"
 PROGRESS_PATH = DATA / "primes.json"
@@ -73,6 +75,9 @@ class PrimeCounter:
     def _run(self) -> None:
         next_step = next_save = time.monotonic()
         while True:
+            if not AWAKE.is_set():
+                AWAKE.wait()
+                next_step = time.monotonic()
             self.advance()
             if time.monotonic() >= next_save:
                 self._save_progress()
