@@ -53,3 +53,7 @@ name = "subway"
 [[screens]]
 id = "primes"
 name = "primes"
+
+[[screens]]
+id = "life"
+name = "life"
